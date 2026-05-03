@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex's Folio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8f54a;
+    --accent2: #7c6aff;
+    --accent3: #ff6b6b;
+    --text: #f0f0f5;
+    --muted: #6b6b80;
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 20px;
+    z-index: 100;
+    gap: 8px;
+  }
+
+  .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo span { color: var(--text); opacity: 0.4; font-size: 14px; font-family: 'DM Sans', sans-serif; font-weight: 300; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(200,245,74,0.1); color: var(--accent); border-color: rgba(200,245,74,0.2); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .nav-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    padding: 14px 14px 6px;
+    text-transform: uppercase;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 240px;
+    padding: 40px 48px;
+    min-height: 100vh;
+  }
+
+  /* PAGES */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HEADER */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 36px;
+  }
+  .page-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 38px;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+  .page-subtitle { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #0a0a0f; }
+  .btn-primary:hover { background: #d8ff5a; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: rgba(255,107,107,0.15); color: var(--accent3); border: 1px solid rgba(255,107,107,0.2); }
+  .btn-danger:hover { background: rgba(255,107,107,0.25); }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+  .card:hover::before { opacity: 1; }
+
+  .card.art::before { background: linear-gradient(90deg, #ff6b6b, #ffa06b); }
+  .card.volunteer::before { background: linear-gradient(90deg, #4af5c8, #4a90f5); }
+  .card.club::before { background: linear-gradient(90deg, #c8f54a, #f5e54a); }
+  .card.sport::before { background: linear-gradient(90deg, #7c6aff, #c86aff); }
+  .card.other::before { background: linear-gradient(90deg, #ff9f43, #ff6b6b); }
+
+  .card-type {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-type-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+  .type-art .card-type-dot { background: #ff6b6b; }
+  .type-volunteer .card-type-dot { background: #4af5c8; }
+  .type-club .card-type-dot { background: var(--accent); }
+  .type-sport .card-type-dot { background: var(--accent2); }
+  .type-other .card-type-dot { background: #ff9f43; }
+
+  .card-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .card-desc { color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .card-hours {
+    background: rgba(200,245,74,0.1);
+    color: var(--accent);
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .stat-value { font-family: 'Instrument Serif', serif; font-size: 36px; letter-spacing: -1px; }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+  }
+  .modal-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    margin-bottom: 28px;
+    letter-spacing: -0.5px;
+  }
+  .modal-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { color: var(--text); background: var(--surface2); }
+
+  /* FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .form-group { display: flex; flex-direction: column; gap: 7px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  input, textarea, select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    outline: none;
+    resize: vertical;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--surface2); }
+  .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+  /* CALENDAR */
+  .calendar-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cal-month {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+  }
+  .cal-nav { display: flex; gap: 8px; }
+  .cal-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .cal-btn:hover { background: rgba(200,245,74,0.1); border-color: rgba(200,245,74,0.3); color: var(--accent); }
+  .cal-days-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 12px 28px 0;
+    gap: 4px;
+  }
+  .cal-day-name {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    text-align: center;
+    padding: 8px 0;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    padding: 8px 28px 28px;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 8px 4px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+    min-height: 60px;
+  }
+  .cal-cell:hover { background: var(--surface2); }
+  .cal-cell.today { background: rgba(200,245,74,0.1); }
+  .cal-cell.today .cal-date { color: var(--accent); font-weight: 700; }
+  .cal-cell.other-month .cal-date { color: rgba(255,255,255,0.15); }
+  .cal-date { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .cal-dot { width: 5px; height: 5px; border-radius: 50%; margin: 1px; }
+  .cal-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 2px; }
+
+  /* DETAIL VIEW */
+  .detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 28px;
+    transition: color 0.2s;
+  }
+  .detail-back:hover { color: var(--text); }
+  .detail-header { margin-bottom: 32px; }
+  .detail-type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 5px 12px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+  }
+  .detail-title { font-family: 'Instrument Serif', serif; font-size: 48px; letter-spacing: -1.5px; line-height: 1.05; margin-bottom: 10px; }
+  .detail-org { color: var(--muted); font-size: 16px; }
+  .detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 28px; margin-top: 32px; }
+  .detail-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .detail-section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; }
+  .detail-text { font-size: 15px; line-height: 1.7; color: rgba(240,240,245,0.85); }
+  .meta-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .meta-row:last-child { border: none; }
+  .meta-key { color: var(--muted); }
+  .meta-val { font-weight: 500; }
+
+  /* COLLEGE VERSIONS */
+  .college-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .college-chip:hover { border-color: var(--accent2); color: var(--accent2); }
+  .college-chip.active { background: rgba(124,106,255,0.15); border-color: var(--accent2); color: var(--accent2); }
+  .colleges-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-title { font-family: 'Instrument Serif', serif; font-size: 24px; color: var(--text); margin-bottom: 8px; }
+  .empty-sub { font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+
+  /* FILTERS */
+  .filters-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-chip {
+    font-size: 13px;
+    padding: 7px 16px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-chip:hover { background: var(--surface2); color: var(--text); }
+  .filter-chip.active { background: rgba(200,245,74,0.12); border-color: rgba(200,245,74,0.4); color: var(--accent); }
+  .search-input {
+    margin-left: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 7px 16px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    width: 200px;
+    transition: border-color 0.2s, width 0.3s;
+  }
+  .search-input:focus { border-color: rgba(200,245,74,0.4); width: 260px; }
+
+  /* UPCOMING EVENTS */
+  .events-list { display: flex; flex-direction: column; gap: 12px; }
+  .event-item {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    transition: all 0.2s;
+  }
+  .event-item:hover { border-color: rgba(255,255,255,0.15); }
+  .event-date-box {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 50px;
+    flex-shrink: 0;
+  }
+  .event-date-month { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+  .event-date-day { font-family: 'Instrument Serif', serif; font-size: 24px; line-height: 1; }
+  .event-info { flex: 1; }
+  .event-title { font-weight: 500; margin-bottom: 4px; }
+  .event-meta { font-size: 12px; color: var(--muted); }
+  .event-cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--surface);
+    border: 1px solid rgba(200,245,74,0.3);
+    color: var(--text);
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-icon { color: var(--accent); font-size: 16px; }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+  /* COLLEGE VERSION SELECTOR */
+  .version-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .version-pill:hover { color: var(--text); }
+  .version-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); }
+
+  .progress-bar-bg { background: var(--surface2); border-radius: 99px; height: 6px; overflow: hidden; margin-top: 8px; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s ease; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">Folio <span>/ alex</span></div>
+
+  <div class="nav-section-label">Overview</div>
+  <div class="nav-item active" onclick="navigate('dashboard')">
+    <span class="icon">◈</span> Dashboard
+  </div>
+  <div class="nav-item" onclick="navigate('calendar')">
+    <span class="icon">◷</span> Calendar
+  </div>
+
+  <div class="nav-section-label">Portfolio</div>
+  <div class="nav-item" onclick="navigate('activities'); setFilter('all')">
+    <span class="icon">✦</span> All Activities
+  </div>
+  <div class="nav-item" onclick="navigate('activities'); setFilter('volunteer')">
+    <span class="icon">♡</span> Volunteer Hours
+  </div>
+  <div class="nav-item" onclick="navigate('activities'); setFilter('club')">
+    <span class="icon">◆</span> Clubs & Orgs
+  </div>
+  <div class="nav-item" onclick="navigate('activities'); setFilter('sport')">
+    <span class="icon">⬡</span> Sports
+  </div>
+
+  <div class="nav-section-label">Applications</div>
+  <div class="nav-item" onclick="navigate('colleges')">
+    <span class="icon">⊞</span> College Versions
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="nav-item" onclick="openModal()">
+      <span class="icon">＋</span> Add Activity
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Hey, Alex ✦</div>
+        <div class="page-subtitle">Here's your achievement snapshot</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">＋ Add Activity</button>
+    </div>
+
+    <div class="stats-row" id="stats-row"></div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+      <div>
+        <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:16px;">Recent Activities</div>
+        <div id="recent-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+      <div>
+        <div style="font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:16px;">Upcoming Events</div>
+        <div id="upcoming-list" class="events-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVITIES -->
+  <div class="page" id="page-activities">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Activities</div>
+        <div class="page-subtitle" id="activities-subtitle">All your achievements in one place</div>
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">＋ Add Activity</button>
+    </div>
+
+    <div class="filters-row">
+      <button class="filter-chip active" onclick="setFilter('all')" id="filter-all">All</button>
+      <button class="filter-chip" onclick="setFilter('volunteer')" id="filter-volunteer">♡ Volunteer</button>
+      <button class="filter-chip" onclick="setFilter('club')" id="filter-club">◆ Clubs</button>
+      <button class="filter-chip" onclick="setFilter('sport')" id="filter-sport">⬡ Sports</button>
+      <button class="filter-chip" onclick="setFilter('other')" id="filter-other">✦ Other</button>
+      <input class="search-input" placeholder="Search..." oninput="searchActivities(this.value)" />
+    </div>
+
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+
+  <!-- CALENDAR PAGE -->
+  <div class="page" id="page-calendar">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Calendar</div>
+        <div class="page-subtitle">Track deadlines, events & commitments</div>
+      </div>
+      <button class="btn btn-primary" onclick="openEventModal()">＋ Add Event</button>
+    </div>
+    <div class="calendar-wrapper" id="calendar-container"></div>
+  </div>
+
+  <!-- COLLEGE VERSIONS -->
+  <div class="page" id="page-colleges">
+    <div class="page-header">
+      <div>
+        <div class="page-title">College Versions</div>
+        <div class="page-subtitle">Tailor your portfolio for each application</div>
+      </div>
+      <button class="btn btn-primary" onclick="addCollege()">＋ Add College</button>
+    </div>
+
+    <div class="colleges-row" id="colleges-row"></div>
+    <div id="college-activities"></div>
+  </div>
+
+  <!-- DETAIL PAGE -->
+  <div class="page" id="page-detail">
+    <div class="detail-back" onclick="navigate('activities')">← Back to Activities</div>
+    <div id="detail-content"></div>
+  </div>
+
+</main>
+
+<!-- ADD ACTIVITY MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title-text">New Activity</div>
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Activity Title *</label>
+        <input id="f-title" placeholder="e.g., Varsity Soccer, Student Council..." />
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select id="f-type">
+          <option value="volunteer">♡ Volunteer</option>
+          <option value="club">◆ Club / Organization</option>
+          <option value="sport">⬡ Sport</option>
+          <option value="other">✦ Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Organization / School</label>
+        <input id="f-org" placeholder="e.g., City Art Center..." />
+      </div>
+      <div class="form-group">
+        <label>Role / Position</label>
+        <input id="f-role" placeholder="e.g., President, Captain, Artist..." />
+      </div>
+      <div class="form-group">
+        <label>Hours per Week</label>
+        <input id="f-hours" type="number" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Weeks per Year</label>
+        <input id="f-weeks" type="number" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label>Start Date</label>
+        <input id="f-start" type="date" />
+      </div>
+      <div class="form-group">
+        <label>End Date (or expected)</label>
+        <input id="f-end" type="date" />
+      </div>
+      <div class="form-group full">
+        <label>Description</label>
+        <textarea id="f-desc" rows="3" placeholder="Describe your role, impact, and what you learned..."></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Awards & Achievements</label>
+        <textarea id="f-awards" rows="2" placeholder="Any awards, recognitions, or notable achievements..."></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Tags (comma separated)</label>
+        <input id="f-tags" placeholder="e.g., Leadership, STEM, Community Service..." />
+      </div>
+      <div class="form-group full">
+        <label>Colleges (check to include)</label>
+        <div id="f-colleges" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;"></div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveActivity()">Save Activity</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EVENT MODAL -->
+<div class="modal-overlay" id="event-modal-overlay">
+  <div class="modal">
+    <div class="modal-title">Add Calendar Event</div>
+    <button class="modal-close" onclick="closeEventModal()">×</button>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Event Title *</label>
+        <input id="ev-title" placeholder="e.g., Application Deadline, Practice, Audition..." />
+      </div>
+      <div class="form-group">
+        <label>Date *</label>
+        <input id="ev-date" type="date" />
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select id="ev-type">
+          <option value="deadline">📅 Deadline</option>
+          <option value="practice">⬡ Practice / Meeting</option>
+          <option value="event">✦ Event / Competition</option>
+          <option value="interview">◆ Interview</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Notes</label>
+        <textarea id="ev-notes" rows="2" placeholder="Any additional details..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeEventModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEvent()">Add to Calendar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toast-msg">Saved!</span>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let activities = JSON.parse(localStorage.getItem('folio_activities') || '[]');
+let calEvents = JSON.parse(localStorage.getItem('folio_events') || '[]');
+let colleges = JSON.parse(localStorage.getItem('folio_colleges') || '["Stanford", "MIT", "Yale"]');
+let activeFilter = 'all';
+let activeCollege = colleges[0] || '';
+let editingId = null;
+let calDate = new Date();
+
+// Seed sample data if empty
+if (activities.length === 0) {
+  activities = [
+    {
+      id: 'a1', title: 'Student Council Vice President', type: 'club', org: 'Lincoln High School',
+      role: 'Vice President', hoursWeek: 5, weeksYear: 36, start: '2023-09-01', end: '2025-06-01',
+      desc: 'Led initiatives to improve school culture including organizing charity drives, coordinating pep rallies, and representing student body at board meetings.',
+      awards: 'Outstanding Student Leader Award 2024', mediums: '', tags: ['Leadership', 'Public Speaking'],
+      colleges: ['Stanford', 'MIT', 'Yale']
+    },
+    {
+      id: 'a3', title: 'Habitat for Humanity Build Days', type: 'volunteer', org: 'Habitat for Humanity',
+      role: 'Volunteer Builder', hoursWeek: 3, weeksYear: 20, start: '2023-03-01', end: '',
+      desc: 'Participated in weekend builds contributing to affordable housing in underserved communities. Developed skills in carpentry, teamwork, and project management.',
+      awards: '100+ Hours Service Certificate', mediums: '',
+      tags: ['Community Service', 'Teamwork', 'Construction'], colleges: ['Stanford', 'MIT', 'Yale']
+    },
+  ];
+  saveActivities();
+}
+
+if (calEvents.length === 0) {
+  const y = new Date().getFullYear();
+  const m = String(new Date().getMonth() + 1).padStart(2, '0');
+  calEvents = [
+    { id: 'e1', title: 'Common App Deadline', date: `${y}-11-01`, type: 'deadline', notes: '' },
+    { id: 'e2', title: 'SAT Test', date: `${y}-${m}-15`, type: 'event', notes: 'Bring ID and #2 pencils' },
+    { id: 'e3', title: 'Council Meeting', date: `${y}-${m}-08`, type: 'practice', notes: '' },
+  ];
+  saveEvents();
+}
+
+function saveActivities() { localStorage.setItem('folio_activities', JSON.stringify(activities)); }
+function saveEvents() { localStorage.setItem('folio_events', JSON.stringify(calEvents)); }
+function saveColleges() { localStorage.setItem('folio_colleges', JSON.stringify(colleges)); }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'activities') renderActivities();
+  if (page === 'calendar') renderCalendar();
+  if (page === 'colleges') renderColleges();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const totalHours = activities.reduce((s, a) => s + ((a.hoursWeek || 0) * (a.weeksYear || 0)), 0);
+  const volHours = activities.filter(a => a.type === 'volunteer').reduce((s, a) => s + ((a.hoursWeek || 0) * (a.weeksYear || 0)), 0);
+  const awards = activities.filter(a => a.awards && a.awards.trim()).length;
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Total Activities</div>
+      <div class="stat-value">${activities.length}</div>
+      <div class="stat-sub">across all categories</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Annual Hours</div>
+      <div class="stat-value">${totalHours.toLocaleString()}</div>
+      <div class="stat-sub">combined commitment</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Volunteer Hours</div>
+      <div class="stat-value">${volHours}</div>
+      <div class="stat-sub">community service</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Awards</div>
+      <div class="stat-value">${awards}</div>
+      <div class="stat-sub">recognitions earned</div>
+    </div>
+  `;
+
+  const recent = [...activities].reverse().slice(0, 3);
+  document.getElementById('recent-list').innerHTML = recent.map(a => `
+    <div class="event-item" onclick="showDetail('${a.id}')" style="cursor:pointer">
+      <div class="event-date-box">
+        <div class="event-date-month">${typeLabel(a.type)}</div>
+        <div style="font-size:22px;color:${typeColor(a.type)}">${typeIcon(a.type)}</div>
+      </div>
+      <div class="event-info">
+        <div class="event-title">${a.title}</div>
+        <div class="event-meta">${a.org || 'Personal'} · ${a.hoursWeek || 0} hrs/wk</div>
+      </div>
+    </div>
+  `).join('');
+
+  const upcoming = [...calEvents].filter(e => new Date(e.date) >= new Date()).sort((a,b) => new Date(a.date)-new Date(b.date)).slice(0, 4);
+  document.getElementById('upcoming-list').innerHTML = upcoming.length ? upcoming.map(ev => {
+    const d = new Date(ev.date + 'T12:00:00');
+    return `<div class="event-item">
+      <div class="event-date-box">
+        <div class="event-date-month">${d.toLocaleString('default',{month:'short'})}</div>
+        <div class="event-date-day">${d.getDate()}</div>
+      </div>
+      <div class="event-info">
+        <div class="event-title">${ev.title}</div>
+        <div class="event-meta">${eventTypeLabel(ev.type)}</div>
+      </div>
+    </div>`;
+  }).join('') : '<div style="color:var(--muted);font-size:14px;padding:20px 0;">No upcoming events. <span style="color:var(--accent);cursor:pointer" onclick="navigate(\'calendar\')">Add one →</span></div>';
+}
+
+// ============================================================
+// ACTIVITIES
+// ============================================================
+function renderActivities() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('cards-grid');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">✦</div>
+      <div class="empty-title">Nothing here yet</div>
+      <div class="empty-sub">Add your first activity to get started.<br>Every achievement counts.</div>
+      <button class="btn btn-primary" onclick="openModal()">＋ Add Activity</button>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(a => `
+    <div class="card type-${a.type}" onclick="showDetail('${a.id}')">
+      <div class="card-type">
+        <div class="card-type-dot"></div>
+        ${typeLabel(a.type)}
+        <span style="margin-left:auto;font-size:11px;cursor:pointer;color:var(--muted)" onclick="event.stopPropagation();editActivity('${a.id}')">✏ Edit</span>
+      </div>
+      <div class="card-title">${a.title}</div>
+      <div class="card-desc">${truncate(a.desc, 90)}</div>
+      ${a.tags && a.tags.length ? `<div class="card-tags">${a.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>` : ''}
+      <div class="card-meta">
+        <span>${a.org || 'Personal'}</span>
+        ${a.hoursWeek ? `<span class="card-hours">${a.hoursWeek * (a.weeksYear||0)} hrs/yr</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function getFiltered(query) {
+  let list = activities;
+  if (activeFilter !== 'all') list = list.filter(a => a.type === activeFilter);
+  if (query) list = list.filter(a => a.title.toLowerCase().includes(query.toLowerCase()) || (a.desc||'').toLowerCase().includes(query.toLowerCase()));
+  return list;
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  const chip = document.getElementById('filter-' + f);
+  if (chip) chip.classList.add('active');
+  if (document.getElementById('page-activities').classList.contains('active')) renderActivities();
+  else navigate('activities');
+}
+
+function searchActivities(q) { renderActivities(); }
+
+// ============================================================
+// DETAIL
+// ============================================================
+function showDetail(id) {
+  const a = activities.find(x => x.id === id);
+  if (!a) return;
+  navigate('detail');
+  const totalHours = (a.hoursWeek || 0) * (a.weeksYear || 0);
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-type-badge" style="background:${typeColorBg(a.type)};color:${typeColor(a.type)};border:1px solid ${typeColor(a.type)}40">
+        ${typeIcon(a.type)} ${typeLabel(a.type)}
+      </div>
+      <div class="detail-title">${a.title}</div>
+      <div class="detail-org">${a.org || ''}${a.role ? ' · ' + a.role : ''}</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="editActivity('${a.id}')">✏ Edit</button>
+      <button class="btn btn-danger" onclick="deleteActivity('${a.id}')">Delete</button>
+    </div>
+    <div class="detail-grid">
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="detail-section">
+          <div class="detail-section-title">Description</div>
+          <div class="detail-text">${a.desc || '<em style="color:var(--muted)">No description added.</em>'}</div>
+        </div>
+        ${a.awards ? `<div class="detail-section">
+          <div class="detail-section-title">Awards & Achievements</div>
+          <div class="detail-text">${a.awards}</div>
+        </div>` : ''}
+        ${a.mediums ? `<div class="detail-section">
+          <div class="detail-section-title">Mediums Used</div>
+          <div class="detail-text">${a.mediums}</div>
+        </div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="detail-section">
+          <div class="detail-section-title">Details</div>
+          ${metaRow('Hours/week', a.hoursWeek || '—')}
+          ${metaRow('Weeks/year', a.weeksYear || '—')}
+          ${metaRow('Total hrs/yr', totalHours || '—')}
+          ${metaRow('Start', a.start || '—')}
+          ${metaRow('End', a.end || 'Ongoing')}
+        </div>
+        ${a.tags && a.tags.length ? `<div class="detail-section">
+          <div class="detail-section-title">Tags</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${a.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+        </div>` : ''}
+        ${a.colleges && a.colleges.length ? `<div class="detail-section">
+          <div class="detail-section-title">Included in</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">${a.colleges.map(c=>`<span class="tag" style="color:var(--accent2);border-color:rgba(124,106,255,0.3)">${c}</span>`).join('')}</div>
+        </div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function metaRow(k, v) {
+  return `<div class="meta-row"><span class="meta-key">${k}</span><span class="meta-val">${v}</span></div>`;
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(prefillData) {
+  editingId = prefillData ? prefillData.id : null;
+  document.getElementById('modal-title-text').textContent = editingId ? 'Edit Activity' : 'New Activity';
+  const fields = ['title','type','org','role','hours','weeks','start','end','desc','awards','mediums','tags'];
+  if (prefillData) {
+    document.getElementById('f-title').value = prefillData.title || '';
+    document.getElementById('f-type').value = prefillData.type || 'other';
+    document.getElementById('f-org').value = prefillData.org || '';
+    document.getElementById('f-role').value = prefillData.role || '';
+    document.getElementById('f-hours').value = prefillData.hoursWeek || '';
+    document.getElementById('f-weeks').value = prefillData.weeksYear || '';
+    document.getElementById('f-start').value = prefillData.start || '';
+    document.getElementById('f-end').value = prefillData.end || '';
+    document.getElementById('f-desc').value = prefillData.desc || '';
+    document.getElementById('f-awards').value = prefillData.awards || '';
+    document.getElementById('f-tags').value = (prefillData.tags || []).join(', ');
+  } else {
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-type').value = 'club';
+    document.getElementById('f-org').value = '';
+    document.getElementById('f-role').value = '';
+    document.getElementById('f-hours').value = '';
+    document.getElementById('f-weeks').value = '';
+    document.getElementById('f-start').value = '';
+    document.getElementById('f-end').value = '';
+    document.getElementById('f-desc').value = '';
+    document.getElementById('f-awards').value = '';
+    document.getElementById('f-mediums').value = '';
+    document.getElementById('f-tags').value = '';
+  }
+  renderCollegeCheckboxes(prefillData ? prefillData.colleges : []);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); editingId = null; }
+
+function renderCollegeCheckboxes(selected) {
+  const c = document.getElementById('f-colleges');
+  c.innerHTML = colleges.map(col => `
+    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none;letter-spacing:0;color:var(--text)">
+      <input type="checkbox" value="${col}" ${(selected||[]).includes(col) ? 'checked' : ''} style="width:auto;padding:0;background:none;border:none;accent-color:var(--accent2)">
+      ${col}
+    </label>
+  `).join('');
+}
+
+function saveActivity() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { showToast('Please enter a title ✦', true); return; }
+
+  const checked = [...document.querySelectorAll('#f-colleges input:checked')].map(i => i.value);
+  const tags = document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+
+  const obj = {
+    id: editingId || 'a' + Date.now(),
+    title,
+    type: document.getElementById('f-type').value,
+    org: document.getElementById('f-org').value.trim(),
+    role: document.getElementById('f-role').value.trim(),
+    hoursWeek: parseInt(document.getElementById('f-hours').value) || 0,
+    weeksYear: parseInt(document.getElementById('f-weeks').value) || 0,
+    start: document.getElementById('f-start').value,
+    end: document.getElementById('f-end').value,
+    desc: document.getElementById('f-desc').value.trim(),
+    awards: document.getElementById('f-awards').value.trim(),
+    mediums: '',
+    tags, colleges: checked
+  };
+
+  if (editingId) {
+    const idx = activities.findIndex(a => a.id === editingId);
+    if (idx !== -1) activities[idx] = obj;
+  } else {
+    activities.push(obj);
+  }
+
+  saveActivities();
+  closeModal();
+  showToast(editingId ? 'Activity updated ✦' : 'Activity added ✦');
+  renderActivities();
+  renderDashboard();
+}
+
+function editActivity(id) {
+  const a = activities.find(x => x.id === id);
+  if (a) openModal(a);
+}
+
+function deleteActivity(id) {
+  if (!confirm('Delete this activity?')) return;
+  activities = activities.filter(a => a.id !== id);
+  saveActivities();
+  showToast('Deleted');
+  navigate('activities');
+}
+
+// ============================================================
+// CALENDAR
+// ============================================================
+function renderCalendar() {
+  const container = document.getElementById('calendar-container');
+  const year = calDate.getFullYear();
+  const month = calDate.getMonth();
+  const monthName = calDate.toLocaleString('default', { month: 'long' });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+
+  let cells = '';
+  // Prev month filler
+  const prevDays = new Date(year, month, 0).getDate();
+  for (let i = firstDay - 1; i >= 0; i--) {
+    cells += `<div class="cal-cell other-month"><div class="cal-date">${prevDays - i}</div></div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayEvents = calEvents.filter(e => e.date === dateStr);
+    const isToday = d === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+    const dots = dayEvents.map(e => `<div class="cal-dot" style="background:${evColor(e.type)}"></div>`).join('');
+    cells += `<div class="cal-cell${isToday?' today':''}" onclick="showDayEvents('${dateStr}')">
+      <div class="cal-date">${d}</div>
+      <div class="cal-dots">${dots}</div>
+    </div>`;
+  }
+
+  // Fill remaining
+  const remaining = 42 - firstDay - daysInMonth;
+  for (let i = 1; i <= remaining; i++) {
+    cells += `<div class="cal-cell other-month"><div class="cal-date">${i}</div></div>`;
+  }
+
+  container.innerHTML = `
+    <div class="cal-header">
+      <div class="cal-month">${monthName} ${year}</div>
+      <div class="cal-nav">
+        <button class="cal-btn" onclick="changeMonth(-1)">‹</button>
+        <button class="cal-btn" onclick="goToday()">Today</button>
+        <button class="cal-btn" onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+    <div class="cal-days-header">
+      ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-name">${d}</div>`).join('')}
+    </div>
+    <div class="cal-grid">${cells}</div>
+  `;
+
+  // Upcoming events below calendar
+  const upcoming = [...calEvents].sort((a,b) => new Date(a.date)-new Date(b.date));
+  const upcomingHtml = upcoming.length ? upcoming.map(ev => {
+    const d = new Date(ev.date + 'T12:00:00');
+    return `<div class="event-item">
+      <div class="event-date-box">
+        <div class="event-date-month">${d.toLocaleString('default',{month:'short'})}</div>
+        <div class="event-date-day">${d.getDate()}</div>
+      </div>
+      <div class="event-info">
+        <div class="event-title">${ev.title}</div>
+        <div class="event-meta">${eventTypeLabel(ev.type)}${ev.notes ? ' · '+ev.notes:''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="cal-dot" style="background:${evColor(ev.type)};width:8px;height:8px"></div>
+        <span style="cursor:pointer;color:var(--muted);font-size:18px" onclick="deleteEvent('${ev.id}')">×</span>
+      </div>
+    </div>`;
+  }).join('') : '<div style="color:var(--muted);font-size:14px;padding:20px 0">No events yet.</div>';
+
+  const listDiv = document.createElement('div');
+  listDiv.style.cssText = 'padding: 28px; border-top: 1px solid var(--border)';
+  listDiv.innerHTML = `<div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:16px">All Events</div><div class="events-list">${upcomingHtml}</div>`;
+  container.appendChild(listDiv);
+}
+
+function changeMonth(delta) { calDate.setMonth(calDate.getMonth() + delta); renderCalendar(); }
+function goToday() { calDate = new Date(); renderCalendar(); }
+
+function showDayEvents(dateStr) {
+  const evs = calEvents.filter(e => e.date === dateStr);
+  const d = new Date(dateStr + 'T12:00:00');
+  if (evs.length === 0) {
+    openEventModal(dateStr);
+  } else {
+    showToast(evs.map(e => e.title).join(', '));
+  }
+}
+
+function openEventModal(prefillDate) {
+  document.getElementById('ev-title').value = '';
+  document.getElementById('ev-date').value = prefillDate || '';
+  document.getElementById('ev-type').value = 'deadline';
+  document.getElementById('ev-notes').value = '';
+  document.getElementById('event-modal-overlay').classList.add('open');
+}
+function closeEventModal() { document.getElementById('event-modal-overlay').classList.remove('open'); }
+
+function saveEvent() {
+  const title = document.getElementById('ev-title').value.trim();
+  const date = document.getElementById('ev-date').value;
+  if (!title || !date) { showToast('Please fill in title and date', true); return; }
+  calEvents.push({ id: 'e' + Date.now(), title, date, type: document.getElementById('ev-type').value, notes: document.getElementById('ev-notes').value.trim() });
+  saveEvents();
+  closeEventModal();
+  showToast('Event added ✦');
+  renderCalendar();
+}
+
+function deleteEvent(id) {
+  calEvents = calEvents.filter(e => e.id !== id);
+  saveEvents();
+  showToast('Event removed');
+  renderCalendar();
+}
+
+// ============================================================
+// COLLEGES
+// ============================================================
+function renderColleges() {
+  const row = document.getElementById('colleges-row');
+  row.innerHTML = colleges.map(c => `
+    <div class="college-chip ${c === activeCollege ? 'active' : ''}" onclick="selectCollege('${c}')">
+      <span>🎓</span> ${c}
+      <span onclick="event.stopPropagation();removeCollege('${c}')" style="color:var(--muted);margin-left:4px">×</span>
+    </div>
+  `).join('') + `<div class="college-chip" onclick="addCollege()"><span>＋</span> Add College</div>`;
+
+  const myActs = activities.filter(a => a.colleges && a.colleges.includes(activeCollege));
+  const el = document.getElementById('college-activities');
+  if (!activeCollege) { el.innerHTML = '<div class="empty-state"><div class="empty-title">Select a college</div></div>'; return; }
+  if (myActs.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🎓</div><div class="empty-title">No activities for ${activeCollege}</div><div class="empty-sub">Edit any activity and check "${activeCollege}" to include it here.</div></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="cards-grid">${myActs.map(a => `
+    <div class="card type-${a.type}" onclick="showDetail('${a.id}')">
+      <div class="card-type"><div class="card-type-dot"></div>${typeLabel(a.type)}</div>
+      <div class="card-title">${a.title}</div>
+      <div class="card-desc">${truncate(a.desc, 90)}</div>
+      <div class="card-meta"><span>${a.org || 'Personal'}</span>${a.hoursWeek ? `<span class="card-hours">${a.hoursWeek*(a.weeksYear||0)} hrs/yr</span>` : ''}</div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function selectCollege(c) { activeCollege = c; renderColleges(); }
+
+function addCollege() {
+  const name = prompt('Enter college name:');
+  if (!name || !name.trim()) return;
+  const n = name.trim();
+  if (!colleges.includes(n)) { colleges.push(n); saveColleges(); }
+  activeCollege = n;
+  renderColleges();
+  showToast(`${n} added ✦`);
+}
+
+function removeCollege(c) {
+  if (!confirm(`Remove ${c}?`)) return;
+  colleges = colleges.filter(x => x !== c);
+  saveColleges();
+  if (activeCollege === c) activeCollege = colleges[0] || '';
+  renderColleges();
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function typeLabel(t) { return {volunteer:'Volunteer',club:'Club / Org',sport:'Sport',other:'Other'}[t] || t; }
+function typeIcon(t) { return {volunteer:'♡',club:'◆',sport:'⬡',other:'✦'}[t] || '✦'; }
+function typeColor(t) { return {volunteer:'#4af5c8',club:'#c8f54a',sport:'#7c6aff',other:'#ff9f43'}[t] || '#fff'; }
+function typeColorBg(t) { return {volunteer:'rgba(74,245,200,0.1)',club:'rgba(200,245,74,0.1)',sport:'rgba(124,106,255,0.1)',other:'rgba(255,159,67,0.1)'}[t] || 'rgba(255,255,255,0.05)'; }
+function evColor(t) { return {deadline:'#ff6b6b',practice:'#4af5c8',event:'#c8f54a',interview:'#7c6aff',other:'#ff9f43'}[t] || '#888'; }
+function eventTypeLabel(t) { return {deadline:'Deadline',practice:'Practice / Meeting',event:'Event',interview:'Interview',other:'Other'}[t] || t; }
+function truncate(s, n) { return s && s.length > n ? s.slice(0, n) + '…' : (s || ''); }
+
+function showToast(msg, err) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.style.borderColor = err ? 'rgba(255,107,107,0.4)' : 'rgba(200,245,74,0.3)';
+  t.querySelector('.toast-icon').textContent = err ? '✕' : '✓';
+  t.querySelector('.toast-icon').style.color = err ? 'var(--accent3)' : 'var(--accent)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+document.getElementById('event-modal-overlay').addEventListener('click', function(e) { if (e.target === this) closeEventModal(); });
+
+// Init
+renderDashboard();
+</script>
+</body>
+</html>
